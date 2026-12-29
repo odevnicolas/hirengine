@@ -358,17 +358,17 @@ keep_app(void *unused) {
   installed = app_install(WORK "/app.txt");
   int why = errno;
   if(installed == APP_FAILED) {
-    snprintf(text, sizeof(text), why == ENOSPC ? "hirEngine: falta espaço no PS5 para instalar o app." : "hirEngine: não deu para instalar o app (erro %d).", why);
+    snprintf(text, sizeof(text), why == ENOSPC ? "hirEngine: not enough space on the PS5 to install the app." : "hirEngine: couldn't install the app (error %d).", why);
     show(text);
   }
 #endif
   if(is_there(TARGET "/eboot.bin")) {
     int shown = app_show(WORK "/icone.txt", &code);
     if(shown == APP_FAILED) {
-      snprintf(text, sizeof(text), "hirEngine: não deu para pôr o ícone em Mídia (0x%08x). Reinicie o PS5 e envie de novo.", (unsigned)code);
+      snprintf(text, sizeof(text), "hirEngine: couldn't add the icon under Media (0x%08x). Restart the PS5 and send it again.", (unsigned)code);
       show(text);
-    } else if(shown == APP_NEW) show("hirEngine instalado! O ícone está em Mídia, na tela inicial.");
-    else if(installed == APP_NEW) show("hirEngine atualizado. Se o app estiver aberto, feche e abra de novo.");
+    } else if(shown == APP_NEW) show("hirEngine installed! The icon is under Media, on the home screen.");
+    else if(installed == APP_NEW) show("hirEngine updated. If the app is open, close it and open it again.");
     installing = false;
     for(int i = 1; !quitting; usleep(500 * 1000)) if(i++ % 10 == 0 && !running && !app_in_front()) {
       int rc = app_again();

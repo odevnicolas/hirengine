@@ -236,8 +236,8 @@ static void
 keep(sink_t *s, uint64_t at, int type, uint64_t value) {
   hit_t h = {at | (uint64_t)type << 56, value};
   if(s->error) return;
-  if(s->count >= MOST_HITS) s->error = "Apareceram resultados demais. Procure por um número menos comum (evite 0 e 1).";
-  else if(fwrite(&h, sizeof(h), 1, s->out) != 1) s->error = "Não há espaço livre no PS5 para guardar a busca.";
+  if(s->count >= MOST_HITS) s->error = "Too many results. Search for a less common number (avoid 0 and 1).";
+  else if(fwrite(&h, sizeof(h), 1, s->out) != 1) s->error = "There is no free space on the PS5 for the search.";
   else s->count++;
 }
 
@@ -270,7 +270,7 @@ look(sink_t *s, const job_t *j, const uint64_t *want, unsigned types, uint64_t a
 static bool
 game_ended(sink_t *s, int pid) {
   if(!kill(pid, 0) || errno != ESRCH) return false;
-  s->error = "O jogo fechou.";
+  s->error = "The game closed.";
   return true;
 }
 
@@ -283,8 +283,8 @@ look_everywhere(sink_t *s, const job_t *j, uint8_t *block) {
   for(int t = 0; t < TYPES; t++) if(!raw_of(t, &j->target, &want[t])) types &= ~(1u << t);
   for(int i = 0; i < n; i++) all += map[i].end - map[i].start;
   __atomic_store_n(&total, all, __ATOMIC_RELAXED);
-  if(n <= 0) s->error = "O PS5 não mostrou a memória deste jogo.";
-  else if(!types) s->error = "Esse número não cabe no tipo escolhido.";
+  if(n <= 0) s->error = "The PS5 didn't show this game's memory.";
+  else if(!types) s->error = "That number doesn't fit the chosen type.";
   double begin = seconds();
   as_reader(true);
   for(int i = 0; i < n && !stop && !s->error; i++) {
@@ -321,7 +321,7 @@ look_again(sink_t *s, const job_t *j, uint8_t *block, char *room) {
   uint64_t page = 1;
   size_t got = 0;
   if(!in) {
-    s->error = "A busca de antes se perdeu. Comece de novo.";
+    s->error = "The last search was lost. Start again.";
     return;
   }
   setvbuf(in, room, _IOFBF, BLOCK);
@@ -339,7 +339,7 @@ look_again(sink_t *s, const job_t *j, uint8_t *block, char *room) {
     if(keeps(j->how, type, raw, h.value, &j->target)) keep(s, at, type, raw);
   }
   as_reader(false);
-  if(ferror(in)) s->error = "Não deu para ler a busca de antes.";
+  if(ferror(in)) s->error = "Couldn't read the last search.";
   fclose(in);
 }
 
@@ -368,18 +368,18 @@ search(void *arg) {
   sink_t s = {.out = fopen(NEXT, "wb")};
   uint8_t *block = big_new(3 * BLOCK);   /* for the game's memory, and for each file */
   free(arg);
-  if(!s.out || !block) s.error = "Não deu para começar a busca. Há espaço livre no PS5?";
+  if(!s.out || !block) s.error = "Couldn't start the search. Is there free space on the PS5?";
   else {
     setvbuf(s.out, (char *)block + BLOCK, _IOFBF, BLOCK);
     if(j.first) look_everywhere(&s, &j, block);
     else look_again(&s, &j, block, (char *)block + 2 * BLOCK);
   }
-  if(s.out && fclose(s.out) && !s.error) s.error = "Não há espaço livre no PS5 para guardar a busca.";
+  if(s.out && fclose(s.out) && !s.error) s.error = "There is no free space on the PS5 for the search.";
   big_free(block);
   pthread_mutex_lock(&lock);
   if(s.error || stop) {
     unlink(NEXT);
-    snprintf(said, sizeof(said), "%s", s.error ? s.error : "Busca cancelada.");
+    snprintf(said, sizeof(said), "%s", s.error ? s.error : "Search cancelled.");
   } else {
     if(j.first) forget();
     else {
@@ -406,7 +406,7 @@ typedef struct {
   bool live, on;
   uint64_t at, raw;
 } cheat_t;
-#define NO_NAME "Sem nome"
+#define NO_NAME "No name"
 static cheat_t cheats[MOST_CHEATS];   /* under `lock` */
 static int cheat_count;
 
@@ -439,6 +439,22 @@ save_cheats(void) {
   return true;
 }
 
+/* Names and commas saved by the first versions, which were in Portuguese. */
+static void
+in_english(cheat_t *c) {
+  static const char *const names[][2] = {{"Dinheiro", "Money"}, {"Vida", "Health"}, {"Munição", "Ammo"}, {"Energia", "Energy"}, {"Experiência", "Experience"},
+    {"Pontos", "Points"}, {"Itens", "Items"}, {"Tempo", "Time"}, {"Outro", "Other"}, {"Sem nome", NO_NAME}, {"Sem descrição", NO_NAME}};
+  char rest[sizeof(c->name)];
+  for(size_t i = 0; i < sizeof(names) / sizeof(*names); i++) if(!strncmp(c->name, names[i][0], strlen(names[i][0]))) {
+    snprintf(rest, sizeof(rest), "%s", c->name + strlen(names[i][0]));   /* ("Vida 2") */
+    if(*rest && *rest != ' ') continue;
+    snprintf(c->name, sizeof(c->name), "%s%.40s", names[i][1], rest);
+    break;
+  }
+  char *comma = strchr(c->text, ',');
+  if(comma) *comma = '.';
+}
+
 static void
 read_cheats(void) {
   char path[256], line[256];
@@ -453,6 +469,7 @@ read_cheats(void) {
     target_t t;
     if(sscanf(line, "%d\t%d\t%llx\t%31[^\t]\t%63[^\n]", &c.type, &fixed, &at, c.text, c.name) != 5) continue;
     if(c.type < 0 || c.type >= TYPES || (strcmp(c.text, "-") && (!typed(c.text, &t) || !raw_of(c.type, &t, &c.raw)))) continue;
+    in_english(&c);
     c.at = at;
     c.fixed = fixed;
     c.live = fixed && base && is_data(game.pid, base + at, size_of[c.type]);
@@ -555,7 +572,7 @@ static const char *
 begin_search(const job_t *job) {
   pthread_t thread;
   job_t *copy = malloc(sizeof(*copy));
-  if(!copy) return "Falta memória.";
+  if(!copy) return "Out of memory.";
   *copy = *job;
   copy->pid = game.pid;
   stop = false;
@@ -566,7 +583,7 @@ begin_search(const job_t *job) {
   if(start_thread(&thread, search, copy)) {
     free(copy);
     running = false;
-    return "Não deu para começar a busca.";
+    return "Couldn't start the search.";
   }
   pthread_detach(thread);
   return NULL;
@@ -575,12 +592,12 @@ begin_search(const job_t *job) {
 static const char *
 change(uint64_t at, int type, uint64_t raw) {
   uint64_t now = 0;
-  if(!is_data(game.pid, at, size_of[type])) return "O jogo não usa mais esse endereço. Procure de novo.";
+  if(!is_data(game.pid, at, size_of[type])) return "The game no longer uses this address. Search again.";
   static char why[96];
   refused = NULL;
   bool wrote = poke(game.pid, at, &raw, size_of[type]);
   note("write %llx type %d: %s", (unsigned long long)at, type, wrote ? "ok" : refused ? refused : "failed");
-  snprintf(why, sizeof(why), "O PS5 não deixou mudar esse valor (%s).", wrote ? "não ficou" : refused ? refused : "erro");
+  snprintf(why, sizeof(why), "The PS5 didn't let this value be changed (%s).", wrote ? "it didn't stay" : refused ? refused : "error");
   if(!wrote || peek(game.pid, at, &now, size_of[type]) != size_of[type]) return why;
   return NULL;
 }
@@ -604,25 +621,25 @@ act(const char *line) {
     stop = true;
     return NULL;
   }
-  if(!game.pid) return "Abra um jogo primeiro.";
-  if(running && !IS("ligar") && !IS("desligar")) return "Espere a busca terminar.";
+  if(!game.pid) return "Open a game first.";
+  if(running && !IS("ligar") && !IS("desligar")) return "Wait for the search to finish.";
 
   if(IS("buscar")) {
-    if(sscanf(rest, "%d %39s", &type, number) != 2 || type >= TYPES) return "Pedido desconhecido.";
-    if(!typed(number, &t)) return "Digite um número primeiro.";
+    if(sscanf(rest, "%d %39s", &type, number) != 2 || type >= TYPES) return "Unknown request.";
+    if(!typed(number, &t)) return "Enter a number first.";
     return begin_search(&(job_t){.first = true, .types = type < 0 ? AUTO : 1u << type, .target = t});
   }
   if(IS("filtrar")) {
     int how = -1;
     sscanf(rest, "%d %39s", &how, number);
-    if(how < 0 || how >= HOWS) return "Pedido desconhecido.";
-    if(!steps) return "Faça uma busca primeiro.";
-    if(how == EQUAL && !typed(number, &t)) return "Digite o valor de agora.";
+    if(how < 0 || how >= HOWS) return "Unknown request.";
+    if(!steps) return "Do a search first.";
+    if(how == EQUAL && !typed(number, &t)) return "Enter the current value.";
     return begin_search(&(job_t){.how = how, .target = t});
   }
   if(IS("voltar")) {
-    if(found_before < 0) return "Não há um filtro para desfazer.";
-    if(rename(UNDO, HITS)) return "Não deu para desfazer.";
+    if(found_before < 0) return "There is no search to undo.";
+    if(rename(UNDO, HITS)) return "Couldn't undo.";
     found = found_before;
     found_before = -1;
     steps--;
@@ -636,28 +653,28 @@ act(const char *line) {
   }
 
   if(IS("adicionar")) {
-    if(sscanf(rest, "%llx %d", &at, &type) != 2 || type < 0 || type >= TYPES) return "Pedido desconhecido.";
-    if(!is_data(game.pid, at, size_of[type])) return "O jogo não usa mais esse endereço. Procure de novo.";
-    for(i = 0; i < cheat_count; i++) if(cheats[i].live && cheats[i].type == type && cheat_at(&cheats[i]) == at) return "Esse endereço já está na lista.";
-    if(i == MOST_CHEATS) return "A lista deste jogo já tem 64 endereços. Exclua algum.";
+    if(sscanf(rest, "%llx %d", &at, &type) != 2 || type < 0 || type >= TYPES) return "Unknown request.";
+    if(!is_data(game.pid, at, size_of[type])) return "The game no longer uses this address. Search again.";
+    for(i = 0; i < cheat_count; i++) if(cheats[i].live && cheats[i].type == type && cheat_at(&cheats[i]) == at) return "That address is already on the list.";
+    if(i == MOST_CHEATS) return "This game's list already has 64 addresses. Delete one.";
     cheat_t *c = &cheats[i];
     *c = (cheat_t){.name = NO_NAME, .text = "-", .type = type, .live = true, .fixed = base && in_program(game.pid, base, at)};
     c->at = c->fixed ? at - base : at;
     cheat_count++;
     if(save_cheats()) return NULL;
     cheat_count--;
-    return "Não deu para guardar no PS5. Há espaço livre?";
+    return "Couldn't save on the PS5. Is there free space?";
   }
 
-  if(sscanf(rest, "%d %39s", &i, number) < 1 || i < 0 || i >= cheat_count) return "Pedido desconhecido.";
+  if(sscanf(rest, "%d %39s", &i, number) < 1 || i < 0 || i >= cheat_count) return "Unknown request.";
   cheat_t *c = &cheats[i];
   if(IS("ligar") || IS("valor")) {
-    if(!c->live) return "O jogo reiniciou e esse valor mudou de lugar. Procure de novo e dê o mesmo nome ao que achar.";
+    if(!c->live) return "The game restarted and this value moved. Search again and give the new one the same name.";
     if(IS("valor")) {
-      if(!typed(number, &t) || !raw_of(c->type, &t, &raw)) return "Esse número não cabe nesse valor do jogo.";
+      if(!typed(number, &t) || !raw_of(c->type, &t, &raw)) return "That number doesn't fit this value.";
     } else if(!strcmp(c->text, "-")) {
       raw = 0;
-      if(peek(game.pid, cheat_at(c), &raw, size_of[c->type]) != size_of[c->type]) return "O jogo não usa mais esse endereço. Procure de novo.";
+      if(peek(game.pid, cheat_at(c), &raw, size_of[c->type]) != size_of[c->type]) return "The game no longer uses this address. Search again.";
     } else raw = c->raw;
     const char *why = change(cheat_at(c), c->type, raw);
     if(why) return why;
@@ -675,7 +692,7 @@ act(const char *line) {
     return NULL;
   }
   if(IS("nome")) {
-    if(sscanf(rest, "%d %60[^\n\t]", &i, name) != 2) return "Pedido desconhecido.";
+    if(sscanf(rest, "%d %60[^\n\t]", &i, name) != 2) return "Unknown request.";
     /* The place of one of the same name that was lost with the game's last restart, with the value that one had; or, beside
        one that still works, "Vida 2". */
     char other[64];
@@ -698,14 +715,14 @@ act(const char *line) {
       break;
     }
     snprintf(c->name, sizeof(c->name), "%s", other);
-    return save_cheats() ? NULL : "Não deu para guardar no PS5.";
+    return save_cheats() ? NULL : "Couldn't save on the PS5.";
   }
   if(IS("apagar")) {
     memmove(c, c + 1, sizeof(*c) * (size_t)(cheat_count - i - 1));
     cheat_count--;
-    return save_cheats() ? NULL : "Não deu para guardar no PS5.";
+    return save_cheats() ? NULL : "Couldn't save on the PS5.";
   }
-  return "Pedido desconhecido.";
+  return "Unknown request.";
 }
 
 static void
@@ -814,7 +831,7 @@ static int
 run(void) {
   char trail[96] = "";
   if(enter()) {
-    show("hirEngine: sem permissão. O PS5 está desbloqueado?");
+    show("hirEngine: no permission. Is the PS5 jailbroken?");
     return 1;
   }
   replace_other();
@@ -822,7 +839,7 @@ run(void) {
   for(int i = 0; i < 60 && web < 0; i++) if((web = own_socket()) < 0) usleep(500 * 1000);
   rename(BEFORE, WORK);   /* (only when there is no WORK yet) */
   if((mkdir(WORK, 0777) && errno != EEXIST) || web < 0) {
-    show(web < 0 ? "hirEngine: não deu para começar. Reinicie o PS5 e envie de novo." : "hirEngine: não deu para gravar no PS5. Há espaço livre?");
+    show(web < 0 ? "hirEngine: couldn't start. Restart the PS5 and send it again." : "hirEngine: couldn't write to the PS5. Is there free space?");
     return 1;
   }
   note("firmware %x.%02x", firmware() >> 8, firmware() & 0xff);

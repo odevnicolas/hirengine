@@ -91,7 +91,7 @@ process_called(const char *wanted) {
 static void
 game_open(game_t *g) {
   int pid = process_called("jogo-teste");
-  *g = pid ? (game_t){.pid = pid, .title = "TEST00001", .name = "Jogo \"de teste\"", .version = "01.00"} : (game_t){0};
+  *g = pid ? (game_t){.pid = pid, .title = "TEST00001", .name = "A \"test\" game", .version = "01.00"} : (game_t){0};
 }
 
 /* The home screen is testes/inicio.c, which starts the module when told to. */

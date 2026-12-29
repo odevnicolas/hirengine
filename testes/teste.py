@@ -156,73 +156,73 @@ subprocess.run(['rm', '-rf', WORK]); os.makedirs(WORK)
 
 print('the way in: with no game open, and then the controller')
 one = service(1)
-assert not state()['pid'] and 'Abra um jogo' in error('buscar 2 1')
+assert not state()['pid'] and 'Open a game' in error('buscar 2 1')
 home = Home()
-until(lambda t: 'segure L3 + R3' in t, 'module ready', log)
+until(lambda t: 'hold L3 + R3' in t, 'module ready', log)
 assert 'reported' not in log() and 'module E' not in log(), log()
 home.press('l3', 'r3', hold=1); assert not home.see().texts, 'opened with no game in front'
 g = Game()
 s = until(lambda s: s['pid'], 'game seen')
-assert s['nome'] == 'Jogo "de teste"' and s['le'], s
+assert s['nome'] == 'A "test" game' and s['le'], s
 home.tell('camada 7')
 home.press('l3', 'r3', hold=.3); assert not home.see().texts, 'a short press opened it'
 home.press('l1', 'l3', 'r3', hold=1); assert not home.see().texts, "another program's combination opened it"
 assert not home.kept
-home.tell('botoes 6'); home.title('MENU PRINCIPAL'); assert home.kept, 'the game still gets the buttons'
-home.tell('botoes 0'); home.wait('Jogo "de teste"'); home.picture('1-inicio')
+home.tell('botoes 6'); home.title('MAIN MENU'); assert home.kept, 'the game still gets the buttons'
+home.tell('botoes 0'); home.wait('A "test" game'); home.picture('1-inicio')
 
 if PART == 'controle':
     print('coins by the menu: first search, next search, a result, its value, its name, on')
-    assert 'banner' in home.icons and 'logo' in home.icons and 'Buscar valor' in home.here()
-    home.press('x'); home.title('BUSCAR VALOR'); assert 'digitar' in home.here(); home.press('x'); home.title('OK'); home.picture('2-teclado'); home.number('500'); assert 'Buscar' in home.here() and '500' in home.texts
-    home.press('x'); home.wait('Faça o número mudar'); many = state()['n']; assert many > 1000 and '500' in home.here()
+    assert 'banner' in home.icons and 'logo' in home.icons and 'Search value' in home.here()
+    home.press('x'); home.title('SEARCH VALUE'); assert 'enter' in home.here(); home.press('x'); home.title('OK'); home.picture('2-teclado'); home.number('500'); assert 'Search' in home.here() and '500' in home.texts
+    home.press('x'); home.wait('Make the number change'); many = state()['n']; assert many > 1000 and '500' in home.here()
     g.do('ruido'); g.do('moedas', -50); home.picture('3-busca')
-    home.choose('Resultados'); home.title('RESULTADOS'); home.title('1 / 100'); home.press('direita'); home.title('11 / 100'); home.press('cima'); home.press('cima'); home.press('esquerda'); home.title('1 / 100'); home.press('cima'); home.title('100 / 100'); home.press('baixo'); time.sleep(.6)
-    home.picture('4-resultados'); home.press('circulo'); home.title('BUSCAR VALOR')
+    home.choose('Results'); home.title('RESULTS'); home.title('1 / 100'); home.press('direita'); home.title('11 / 100'); home.press('cima'); home.press('cima'); home.press('esquerda'); home.title('1 / 100'); home.press('cima'); home.title('100 / 100'); home.press('baixo'); time.sleep(.6)
+    home.picture('4-resultados'); home.press('circulo'); home.title('SEARCH VALUE')
     for _ in range(9):
-        home.choose('Valor'); home.number(str(g.coins)); value = g.coins
-        before = state()['etapas']; assert 'Próxima busca' in home.here(); home.press('x')
+        home.choose('Value'); home.number(str(g.coins)); value = g.coins
+        before = state()['etapas']; assert 'Next search' in home.here(); home.press('x')
         s = until(lambda s: s['etapas'] > before and not s['buscando'], 'next search')
         if s['n'] <= 5: break
-        home.title('BUSCAR VALOR'); until(lambda h: 'Valor' in h.here(), 'the cursor on the value', lambda: home); g.do('ruido'); g.do('moedas', -7)
+        home.title('SEARCH VALUE'); until(lambda h: 'Value' in h.here(), 'the cursor on the value', lambda: home); g.do('ruido'); g.do('moedas', -7)
     assert s['n'] == 1 and s['achados'][0]['valor'] == str(g.coins) and s['achados'][0]['fixo'], s
-    home.title('RESULTADOS'); home.title('1 / 1'); assert str(g.coins) in home.here(), 'the cursor goes to the one found'
-    was = g.coins; g.do('moedas', -3); home.wait(f'{g.coins}  (era {was})'); home.picture('5-achado')
-    home.press('x'); home.title('SEM NOME'); assert not state()['cheats'][0]['ligado'] and 'certo' not in home.icons
-    home.press('circulo'); home.title('RESULTADOS'); home.press('x'); home.wait('já está na lista'); home.press('circulo'); home.press('circulo'); home.title('MENU PRINCIPAL')
-    home.choose('Meus cheats'); home.title('MEUS CHEATS'); home.press('triangulo'); home.title('SEM NOME'); home.choose('Mudar nome'); home.title('ESCOLHA UM NOME'); home.picture('6-nomes')
-    home.choose('Dinheiro'); home.title('DINHEIRO')
-    home.choose('Mudar valor'); home.title('MUDAR VALOR'); home.number('5000'); until(lambda s: s['cheats'][0]['valor'] == '5000', 'value'); time.sleep(.2); g.do('nada'); assert g.coins == 5000
+    home.title('RESULTS'); home.title('1 / 1'); assert str(g.coins) in home.here(), 'the cursor goes to the one found'
+    was = g.coins; g.do('moedas', -3); home.wait(f'{g.coins}  (was {was})'); home.picture('5-achado')
+    home.press('x'); home.title('NO NAME'); assert not state()['cheats'][0]['ligado'] and 'certo' not in home.icons
+    home.press('circulo'); home.title('RESULTS'); home.press('x'); home.wait('already on the list'); home.press('circulo'); home.press('circulo'); home.title('MAIN MENU')
+    home.choose('My cheats'); home.title('MY CHEATS'); home.press('triangulo'); home.title('NO NAME'); home.choose('Rename'); home.title('CHOOSE A NAME'); home.picture('6-nomes')
+    home.choose('Money'); home.title('MONEY')
+    home.choose('Change value'); home.title('CHANGE VALUE'); home.number('5000'); until(lambda s: s['cheats'][0]['valor'] == '5000', 'value'); time.sleep(.2); g.do('nada'); assert g.coins == 5000
     g.do('moedas', -1000); time.sleep(.2); g.do('nada'); assert g.coins == 4000, 'changed once, not kept'
-    home.wait('4000  (ativo: 5000)'); home.choose('Ativo'); until(lambda s: s['cheats'][0]['ligado'], 'on'); time.sleep(.2); g.do('nada'); assert g.coins == 5000
+    home.wait('4000  (active: 5000)'); home.choose('Active'); until(lambda s: s['cheats'][0]['ligado'], 'on'); time.sleep(.2); g.do('nada'); assert g.coins == 5000
     time.sleep(.6); home.picture('7-cheat'); assert 'certo' in home.icons
-    home.press('circulo'); home.title('MEUS CHEATS'); assert 'Dinheiro' in home.here() and 'dinheiro' in home.icons; home.picture('8-cheats')
+    home.press('circulo'); home.title('MY CHEATS'); assert 'Money' in home.here() and 'dinheiro' in home.icons; home.picture('8-cheats')
     g.do('moedas', -1000); time.sleep(.2); g.do('nada'); assert g.coins == 5000
     home.press('x'); until(lambda s: not s['cheats'][0]['ligado'], 'off'); g.do('moedas', -1000); time.sleep(.2); g.do('nada'); assert g.coins == 4000
-    home.press('quadrado'); home.title('MUDAR VALOR'); home.press('circulo'); home.title('MEUS CHEATS'); home.press('circulo')
+    home.press('quadrado'); home.title('CHANGE VALUE'); home.press('circulo'); home.title('MY CHEATS'); home.press('circulo')
 
     print('the kinds of search, undo, new search')
-    home.press('cima'); home.press('cima'); home.choose('Buscar valor'); home.title('BUSCAR VALOR'); home.go('Tipo de busca'); home.press('direita'); assert 'Aumentou' in home.here() and home.has('não precisa')
-    home.press('esquerda'); home.press('esquerda'); assert 'Não mudou' in home.here(); home.press('x'); home.press('x'); assert 'Aumentou' in home.here(); before = state()['etapas']
+    home.press('cima'); home.press('cima'); home.choose('Search value'); home.title('SEARCH VALUE'); home.go('Search type'); home.press('direita'); assert 'Increased' in home.here() and home.has('not needed')
+    home.press('esquerda'); home.press('esquerda'); assert 'Unchanged' in home.here(); home.press('x'); home.press('x'); assert 'Increased' in home.here(); before = state()['etapas']
     home.press('options'); s = until(lambda s: s['etapas'] > before and not s['buscando'], 'more'); assert s['n'] == 1 and s['achados'][0]['antes'] == '4000'
-    home.title('RESULTADOS'); home.press('circulo'); home.choose('Desfazer'); until(lambda s: s['etapas'] == before, 'undone')
-    home.title('BUSCAR VALOR'); home.choose('Nova busca'); until(lambda s: not s['etapas'], 'new search'); home.wait('Automático')
-    home.go('Tipo de valor'); home.press('esquerda'); home.press('esquerda'); assert 'Float' in home.here()
+    home.title('RESULTS'); home.press('circulo'); home.choose('Undo'); until(lambda s: s['etapas'] == before, 'undone')
+    home.title('SEARCH VALUE'); home.choose('New search'); until(lambda s: not s['etapas'], 'new search'); home.wait('Automatic')
+    home.go('Value type'); home.press('esquerda'); home.press('esquerda'); assert 'Float' in home.here()
     home.press('options'); s = until(lambda s: s['etapas'] == 1 and not s['buscando'], 'search by OPTIONS'); assert all(r['tipo'] == 4 for r in s['achados'])
     home.press('circulo'); home.see()
-    if 'MENU PRINCIPAL' not in home.texts: home.press('circulo')
-    home.title('MENU PRINCIPAL'); home.choose('Meus cheats'); home.press('triangulo'); home.title('DINHEIRO'); home.press('cima'); assert 'Excluir' in home.here(); home.press('x'); until(lambda s: not s['cheats'], 'deleted'); home.title('MEUS CHEATS')
-    home.wait('Nenhum cheat ainda'); home.press('circulo')
+    if 'MAIN MENU' not in home.texts: home.press('circulo')
+    home.title('MAIN MENU'); home.choose('My cheats'); home.press('triangulo'); home.title('MONEY'); home.press('cima'); assert 'Delete' in home.here(); home.press('x'); until(lambda s: not s['cheats'], 'deleted'); home.title('MY CHEATS')
+    home.wait('No cheats yet'); home.press('circulo')
 
     print('closed: by the button, by the combination, by leaving the game; and the controller goes back')
     home.press('circulo'); home.see(); assert not home.texts and not home.order and not home.kept, home.order
-    home.press('l3', 'r3', hold=1); home.title('MENU PRINCIPAL'); home.press('l3', 'r3', hold=1); assert not home.see().order and not home.kept
-    home.tell('botoes 6'); home.title('MENU PRINCIPAL'); home.tell('botoes 2010'); time.sleep(.1); assert not home.see().order and home.kept, 'given back with the button still down'
+    home.press('l3', 'r3', hold=1); home.title('MAIN MENU'); home.press('l3', 'r3', hold=1); assert not home.see().order and not home.kept
+    home.tell('botoes 6'); home.title('MAIN MENU'); home.tell('botoes 2010'); time.sleep(.1); assert not home.see().order and home.kept, 'given back with the button still down'
     home.tell('botoes 0'); time.sleep(.1); assert not home.see().kept
-    home.press('l3', 'r3', hold=1); home.title('MENU PRINCIPAL'); home.tell('camada 3'); time.sleep(.3); assert not home.see().order and not home.kept
-    home.tell('camada 7'); home.press('l3', 'r3', hold=1); home.title('MENU PRINCIPAL')
+    home.press('l3', 'r3', hold=1); home.title('MAIN MENU'); home.tell('camada 3'); time.sleep(.3); assert not home.see().order and not home.kept
+    home.tell('camada 7'); home.press('l3', 'r3', hold=1); home.title('MAIN MENU')
     home.tell('camada %x' % 107); time.sleep(.3); assert not home.see().order and not home.kept, 'still open under the Control Center'
-    home.tell('camada 7'); home.press('l3', 'r3', hold=1); home.title('MENU PRINCIPAL')
+    home.tell('camada 7'); home.press('l3', 'r3', hold=1); home.title('MAIN MENU')
     time.sleep(1); a = home.see().writes; time.sleep(.5); assert home.see().writes == a, 'draws what is already there'
     assert home.kept; home.tell('parado 1'); time.sleep(2.6); home.tell('ver'); home.tell('parado 0'); home.see(); assert not home.kept, 'a stopped home screen keeps the controller'
     while home.p.stdout.readline() != '.\n': pass
@@ -232,14 +232,14 @@ else:
     print('coins by the socket: undo, limits')
     s = search('buscar -1 500'); many = s['n']; assert s['etapas'] == 1 and not s['volta']
     g.do('ruido'); g.do('moedas', 5); s = search('filtrar 0 505'); assert 0 < s['n'] < many and s['volta']
-    assert error('voltar') is None and state()['n'] == many and 'desfazer' in error('voltar')
+    assert error('voltar') is None and state()['n'] == many and 'undo' in error('voltar')
     while s['n'] > 1: g.do('ruido'); g.do('moedas', 5); s = search(f'filtrar 0 {g.coins}')
     coins = s['achados'][0]['end']
-    assert error(f'adicionar {coins} 2') is None and 'já está' in error(f'adicionar {coins} 2') and state()['cheats'][0]['valor'] == '-'
-    assert 'não cabe' in error('valor 0 99999999999') and 'não cabe' in error('valor 0 1,5')
+    assert error(f'adicionar {coins} 2') is None and 'already on' in error(f'adicionar {coins} 2') and state()['cheats'][0]['valor'] == '-'
+    assert 'doesn\'t fit' in error('valor 0 99999999999') and 'doesn\'t fit' in error('valor 0 1,5')
     assert error('ligar 0') is None; was = g.coins; g.do('moedas', -9); time.sleep(.2); g.do('nada'); assert g.coins == was, 'kept at what it was'
-    assert error('valor 0 5000') is None and error('nome 0 Dinheiro') is None; time.sleep(.2); g.do('nada'); assert g.coins == 5000
-    c = state()['cheats'][0]; assert c['nome'] == 'Dinheiro' and c['fixo'] and c['vivo'] and c['ligado'], c
+    assert error('valor 0 5000') is None and error('nome 0 Money') is None; time.sleep(.2); g.do('nada'); assert g.coins == 5000
+    c = state()['cheats'][0]; assert c['nome'] == 'Money' and c['fixo'] and c['vivo'] and c['ligado'], c
     assert error('desligar 0') is None
 
     print('life: a fraction seen as a whole number, with a comma, less and more')
@@ -249,9 +249,9 @@ else:
     g.do('vida', 5); assert search('filtrar 1')['n'] == 1
     assert search('filtrar 4')['n'] == 1
     assert search('filtrar 3')['n'] == 0
-    assert error('voltar') is None and keep(hit[0]['end'], 4, '100,5', 'Vida')
+    assert error('voltar') is None and keep(hit[0]['end'], 4, '100.5', 'Health')
     g.do('vida', -30); time.sleep(.2); g.do('nada'); assert g.life == 100.5
-    assert error(f'adicionar {coins} 1') is None and error('nome 2 Vida') is None and [c['nome'] for c in state()['cheats']] == ['Dinheiro', 'Vida', 'Vida 2'] and error('apagar 2') is None
+    assert error(f'adicionar {coins} 1') is None and error('nome 2 Health') is None and [c['nome'] for c in state()['cheats']] == ['Money', 'Health', 'Health 2'] and error('apagar 2') is None
     assert [c['fixo'] for c in state()['cheats']] == [True, False]
 
     print('the other types')
@@ -260,14 +260,14 @@ else:
         for _ in range(12):
             g.do('ruido'); g.do(order, by); s = search(f'filtrar 0 {getattr(g, at)}')
             if s['n'] <= 3: break
-        for r in s['achados']: assert keep(r['end'], kind, new, 'Outro')
+        for r in s['achados']: assert keep(r['end'], kind, new, 'Other')
         g.do('nada'); assert getattr(g, at) == float(new), (order, getattr(g, at))
         while len(state()['cheats']) > 2: assert error('apagar 2') is None
 
     print('stopped, too many, nonsense')
     ask('limpar'); ask('buscar 0 0'); ask('parar')
     s = until(lambda s: not s['buscando'], 'stop'); assert s['n'] == 0 and s['aviso'], s
-    s = search('buscar 0 0'); assert 'demais' in s['aviso'] and s['n'] == 0 and not os.path.exists(WORK + '/busca-nova.bin')
+    s = search('buscar 0 0'); assert 'Too many' in s['aviso'] and s['n'] == 0 and not os.path.exists(WORK + '/busca-nova.bin')
     for bad in ('', 'abc', '1e5', 'nan', '1.2.3', '--1', '9' * 40): assert error('buscar 2 ' + bad), bad
     for bad in ('', 'x', 'adicionar', 'adicionar 10 2', 'adicionar ffffffffffffffff 3', 'adicionar 10 9', 'ligar 99', 'ligar -1', 'nome 0', 'nome 9 a', 'valor 0', 'valor 0 x', 'apagar', 'filtrar 7', 'buscar 9 1', 'z' * 1500): assert error(bad), bad
 
@@ -276,29 +276,31 @@ else:
     until(lambda s: not s['pid'], 'game gone'); home.tell('camada 3')
     g = Game(); s = until(lambda s: s['pid'], 'game again'); home.tell('camada 7')
     assert [(c['fixo'], c['vivo'], c['ligado']) for c in s['cheats']] == [(True, True, False), (False, False, False)], s['cheats']
-    assert s['cheats'][0]['agora'] == '500' and 'mudou de lugar' in error('ligar 1')
-    home.press('l3', 'r3', hold=1); home.title('MENU PRINCIPAL'); home.choose('Meus cheats'); home.wait('procurar de novo'); home.choose('Dinheiro'); until(lambda s: s['cheats'][0]['ligado'], 'on'); time.sleep(.2); g.do('nada'); assert g.coins == 5000
-    home.choose('Vida'); home.wait('mudou de lugar'); home.picture('9-perdido')
+    assert s['cheats'][0]['agora'] == '500' and 'moved' in error('ligar 1')
+    home.press('l3', 'r3', hold=1); home.title('MAIN MENU'); home.choose('My cheats'); home.wait('search again'); home.choose('Money'); until(lambda s: s['cheats'][0]['ligado'], 'on'); time.sleep(.2); g.do('nada'); assert g.coins == 5000
+    home.choose('Health'); home.wait('moved'); home.picture('9-perdido')
     s = search('buscar 4 87'); g.do('vida', -5)
-    s = search('filtrar 0 82'); assert s['n'] == 1 and error(f"adicionar {s['achados'][0]['end']} 4") is None and error('nome 2 Vida') is None
-    s = state(); assert [(c['nome'], c['vivo'], c['valor']) for c in s['cheats']] == [('Dinheiro', True, '5000'), ('Vida', True, '100,5')], s['cheats']
+    s = search('filtrar 0 82'); assert s['n'] == 1 and error(f"adicionar {s['achados'][0]['end']} 4") is None and error('nome 2 Health') is None
+    s = state(); assert [(c['nome'], c['vivo'], c['valor']) for c in s['cheats']] == [('Money', True, '5000'), ('Health', True, '100.5')], s['cheats']
     assert error('ligar 1') is None; time.sleep(.2); g.do('nada'); assert g.life == 100.5
     home.press('l3', 'r3', hold=1); os.rename(WORK + '/icones', WORK + '/sem'); home.press('l3', 'r3', hold=1); home.wait('100.5'); assert not home.icons and '×' in home.texts and 'x' in home.texts
     home.picture('10-sem-icones'); home.press('l3', 'r3', hold=1); assert not home.see().order; os.rename(WORK + '/sem', WORK + '/icones')
 
     print('another version sent over this one: it takes over, and its module goes after the old one lets go')
+    kept = glob.glob(WORK + '/TEST00001*.txt')[0]; text = open(kept).read(); assert 'Money' in text and '100.5' in text
+    open(kept, 'w').write(text.replace('Money', 'Dinheiro').replace('Health', 'Vida').replace('100.5', '100,5'))   # as the first versions, in Portuguese, saved them
     two = service(2); one.wait(20)
     until(lambda t: 'another version' in t, 'old module let go', log); time.sleep(.3); assert not home.see().order and not home.kept
-    s = until(lambda s: s['pid'], 'game, second copy'); assert [c['nome'] for c in s['cheats']] == ['Dinheiro', 'Vida']
-    until(lambda t: 'feche o jogo' in t, 'asks for the game to be closed', log)
-    g.end(); until(lambda t: 'segure L3 + R3' in t, 'second module ready', log)
-    g = Game(); until(lambda s: s['pid'], 'game, third time'); home.press('l3', 'r3', hold=1); home.title('MENU PRINCIPAL')
-    assert sum(t == 'MENU PRINCIPAL' for t in home.texts) == 1 and home.opens == 1, (home.texts, home.opens)
+    s = until(lambda s: s['pid'], 'game, second copy'); assert [c['nome'] for c in s['cheats']] == ['Money', 'Health'] and s['cheats'][1]['valor'] == '100.5', s['cheats']
+    until(lambda t: 'close the game' in t, 'asks for the game to be closed', log)
+    g.end(); until(lambda t: 'hold L3 + R3' in t, 'second module ready', log)
+    g = Game(); until(lambda s: s['pid'], 'game, third time'); home.press('l3', 'r3', hold=1); home.title('MAIN MENU')
+    assert sum(t == 'MAIN MENU' for t in home.texts) == 1 and home.opens == 1, (home.texts, home.opens)
 
 print('the service ends: the menu says so')
 ask('sair'); assert (one if PART == 'controle' else two).wait(20) == 0
 if PART == 'controle': home.press('l3', 'r3', hold=1)
-home.wait('não responde'); home.press('circulo'); assert not home.see().order and not home.kept
+home.wait('not answering'); home.press('circulo'); assert not home.see().order and not home.kept
 assert home.p.poll() is None
 g.end(); home.end()
 print('\n'.join(l for l in log().splitlines() if 'module' in l)[:3000])

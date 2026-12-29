@@ -117,17 +117,17 @@ write_physical(int pid, uint64_t at, const void *from, size_t len, const uint8_t
       }
     }
     note("physical memory at %llx, tables at +%llx", (unsigned long long)all, (unsigned long long)offset);
-    if(!all) return "tabelas";
+    if(!all) return "page tables";
   }
-  if(!(space = space_of(pid)) || !kernel_get(space + offset, pair, sizeof(pair)) || !tables(pair[0], pair[1], &seen) || seen != all) return "processo";
+  if(!(space = space_of(pid)) || !kernel_get(space + offset, pair, sizeof(pair)) || !tables(pair[0], pair[1], &seen) || seen != all) return "process";
   place = physical(all, pair[1], at, len, &entry);
   if(!place) {
     note("%llx is not for writing: entry %llx", (unsigned long long)at, (unsigned long long)entry);
-    return "página";
+    return "page";
   }
   uint8_t there[32];
-  if(!kernel_get(all + (place & ~31ul), there, sizeof(there)) || memcmp(there, around, sizeof(there))) return "conferência";
-  return kernel_copyin(from, (intptr_t)(all + place), len) ? "gravação" : NULL;
+  if(!kernel_get(all + (place & ~31ul), there, sizeof(there)) || memcmp(there, around, sizeof(there))) return "check";
+  return kernel_copyin(from, (intptr_t)(all + place), len) ? "write" : NULL;
 }
 
 static bool
@@ -145,7 +145,7 @@ poke(int pid, uint64_t at, const void *from, size_t len) {
   }
   for(int i = 0; i < 5; i++) {   /* (the game may change what is beside it between the two looks) */
     uint8_t around[32];
-    refused = "leitura";
+    refused = "read";
     if(peek(pid, at & ~31ul, around, sizeof(around)) != sizeof(around)) return false;
     pthread_mutex_lock(&kernel_lock);
     refused = write_physical(pid, at, from, len, around);

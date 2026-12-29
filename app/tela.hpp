@@ -25,25 +25,25 @@ inline Words words(motor::State state)
     switch (state)
     {
     case motor::State::looking:
-        return {"Um momento…", "Vendo se o hirEngine já está ligado.", nullptr, blue};
+        return {"One moment…", "Checking whether hirEngine is already on.", nullptr, blue};
     case motor::State::starting:
-        return {"Ligando o hirEngine…", "Leva alguns segundos.", nullptr, blue};
+        return {"Turning hirEngine on…", "It takes a few seconds.", nullptr, blue};
     case motor::State::entering:
-        return {"Preparando o menu…", "Espere o aviso “hirEngine ligado!” antes de abrir o jogo. Leva até 1 minuto.", nullptr, blue};
+        return {"Preparing the menu…", "Wait for the “hirEngine is on!” notification before opening a game. It takes up to 1 minute.", nullptr, blue};
     case motor::State::on:
-        return {"hirEngine ligado", "Pode fechar este app e abrir o jogo: ele continua ligado.", "Desligar", green};
+        return {"hirEngine is on", "You can close this app and open a game: it stays on.", "Turn off", green};
     case motor::State::close_game:
-        return {"Feche o jogo", "O menu só pode ser ligado sem nenhum jogo aberto. Feche o jogo e espere o aviso “hirEngine ligado!”.", nullptr, yellow};
+        return {"Close the game", "The menu can only be turned on with no game open. Close it and wait for “hirEngine is on!”.", nullptr, yellow};
     case motor::State::no_menu:
-        return {"O menu não ligou", "Reinicie o PS5, faça o desbloqueio e abra este app de novo.", "Desligar", yellow};
+        return {"The menu didn't turn on", "Restart the PS5, run the jailbreak and open this app again.", "Turn off", yellow};
     case motor::State::no_loader:
-        return {"O PS5 não está desbloqueado", "O carregador de ELF (porta 9021) não respondeu. Faça o desbloqueio e tente de novo.", "Tentar de novo", yellow};
+        return {"The PS5 is not jailbroken", "The ELF loader (port 9021) didn't answer. Run the jailbreak and try again.", "Try again", yellow};
     case motor::State::failed:
-        return {"O hirEngine não ligou", "Tente de novo. Se não der certo, reinicie o PS5 e faça o desbloqueio outra vez.", "Tentar de novo", yellow};
+        return {"hirEngine didn't turn on", "Try again. If it still fails, restart the PS5 and run the jailbreak again.", "Try again", yellow};
     case motor::State::off:
         break;
     }
-    return {"hirEngine desligado", "Nenhum cheat está valendo.", "Ligar", grey};
+    return {"hirEngine is off", "No cheat is active.", "Turn on", grey};
 }
 
 // On a screen of 1920 by 1080; `banner`: its texture.
@@ -60,7 +60,7 @@ inline void draw(gfx::DrawList &list, const ui::Fonts &fonts, std::uint32_t bann
     y += w / 4;
 
     list.rounded_rect({x, y, w, 60}, 0, black);
-    ui::text(list, fonts.semibold, "CHEATS PARA QUALQUER JOGO OFFLINE", x + pad, y + 39, 24, blue);
+    ui::text(list, fonts.semibold, "CHEATS FOR ANY OFFLINE GAME", x + pad, y + 39, 24, blue);
     if (!view.game.empty())
         ui::text(list, fonts.regular, fonts.regular.font->fit(view.game, 24, 700), x + w - pad, y + 39, 24, soft, gfx::Align::right);
     y += 60;
@@ -78,7 +78,7 @@ inline void draw(gfx::DrawList &list, const ui::Fonts &fonts, std::uint32_t bann
     ui::text(list, fonts.regular, say.detail, x + 140, y + 112, 27, soft);
     y += 150;
 
-    static constexpr const char *steps[] = {"Abra um jogo", "Segure L3 + R3 por 1 segundo: o menu abre por cima do jogo", "Busque um valor, escolha o resultado e mude"};
+    static constexpr const char *steps[] = {"Open a game", "Hold L3 + R3 for 1 second: the menu opens over the game", "Search for a value, choose the result and change it"};
     list.rounded_rect({x, y, w, 230}, 0, black);
     for (int i = 0; i < 3; ++i)
     {

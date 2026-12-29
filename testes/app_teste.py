@@ -46,12 +46,12 @@ threading.Thread(target=loader, daemon=True).start(); time.sleep(.3)
 press(p); until(lambda: state() == 'entering', 'on'); assert got == [open(ELF, 'rb').read()] and 'starting|' in said
 
 print('the first one started installed the app, all of it, and nothing was left behind')
-until(lambda: 'instalado!' in log(), 'installed'); assert tree(APP) == tree('/tmp/app-1') and len(tree(APP)) == 4 and os.listdir('/tmp/d') == ['homebrew'], os.listdir('/tmp/d')
+until(lambda: 'installed!' in log(), 'installed'); assert tree(APP) == tree('/tmp/app-1') and len(tree(APP)) == 4 and os.listdir('/tmp/d') == ['homebrew'], os.listdir('/tmp/d')
 
 print('the menu goes in with the app open; a game open is said by its name')
 home = subprocess.Popen(['/tmp/inicio-teste'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
 until(lambda: state() == 'on', 'menu in', 25)
-game = subprocess.Popen(['/tmp/jogo-teste'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL); until(lambda: said[-1] == 'on|Jogo "de teste"', 'the game')
+game = subprocess.Popen(['/tmp/jogo-teste'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL); until(lambda: said[-1] == 'on|A "test" game', 'the game')
 game.kill(); game.wait(); until(lambda: said[-1] == 'on|', 'no game')
 
 print('opened again with it on: nothing is sent; off and on by the button')
@@ -62,8 +62,8 @@ press(p); until(lambda: state() == 'on', 'on again', 25); assert len(got) == 2
 
 print('a newer file sent: takes over, the app is updated, and the open app does not put the old one back')
 two = subprocess.Popen(['/tmp/cheats-pc-2']); assert running[1].wait(20) == 0
-until(lambda: 'atualizado' in log(), 'updated'); time.sleep(3); assert len(got) == 2 and state() in ('on', 'entering'), said
+until(lambda: 'hirEngine updated' in log(), 'updated'); time.sleep(3); assert len(got) == 2 and state() in ('on', 'entering'), said
 assert tree(APP) == {**tree('/tmp/app-1'), **tree('/tmp/app-2')} and os.listdir('/tmp/d') == ['homebrew']
 ask('sair'); assert two.wait(20) == 0
-again = subprocess.Popen(['/tmp/cheats-pc-2']); until(lambda: ask('estado'), 'again'); time.sleep(1); assert 'instalado' not in log() and 'atualizado' not in log(), 'the same one: left alone'
+again = subprocess.Popen(['/tmp/cheats-pc-2']); until(lambda: ask('estado'), 'again'); time.sleep(1); assert 'hirEngine installed' not in log() and 'hirEngine updated' not in log(), 'the same one: left alone'
 home.kill(); ask('sair'); assert again.wait(20) == 0; p.kill()

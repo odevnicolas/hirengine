@@ -98,11 +98,11 @@ keep_menu(void *unused) {
       menu_is = failed ? 2 : ready;
       if(ready && !told) {
         told = true;
-        show("hirEngine ligado! Dentro do jogo, segure L3 + R3 por 1 segundo para abrir o menu.");
+        show("hirEngine is on! In a game, hold L3 + R3 for 1 second to open the menu.");
       }
       if(failed && !told) {
         told = true;
-        show("hirEngine: o menu não abriu caminho na tela inicial deste PS5. Mande o arquivo /user/data/hirengine/log.txt.");
+        show("hirEngine: the menu found no way into this PS5's home screen. Please report it with the file /data/hirengine/log.txt.");
       }
       if(!ours || failed) continue;
       /* Not let go of, perhaps (LiveShell Engine met this): once more. */
@@ -126,14 +126,14 @@ keep_menu(void *unused) {
     }
     if(tries >= 2) {
       menu_is = 2;
-      if(!told) show("hirEngine: não deu para entrar na tela inicial. Reinicie o PS5 e envie de novo.");
+      if(!told) show("hirEngine: couldn't get into the home screen. Restart the PS5 and send it again.");
       told = true;
       continue;
     }
     if(running || (installing && now - began < 60)) continue;   /* (a search has this program's identity changed; the system's installer, the home screen busy) */
     menu_is = app_in_front() ? 3 : 0;
     if(menu_is) {
-      if(!asked) show("hirEngine: feche o jogo por alguns segundos para o menu ser ligado.");
+      if(!asked) show("hirEngine: close the game for a few seconds so that the menu can be turned on.");
       asked = true;
       continue;
     }

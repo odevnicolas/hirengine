@@ -46,8 +46,8 @@ typedef struct {
 } menu_t;
 
 static const char *const type_names[TYPES] = {"Byte", "2 Bytes", "4 Bytes", "8 Bytes", "Float", "Double"};
-static const char *const hows[] = {"Valor exato", "Aumentou", "Diminuiu", "Mudou", "Não mudou"};
-static const char *const cheat_names[] = {"Dinheiro", "Vida", "Munição", "Energia", "Experiência", "Pontos", "Itens", "Tempo", "Outro"};
+static const char *const hows[] = {"Exact value", "Increased", "Decreased", "Changed", "Unchanged"};
+static const char *const cheat_names[] = {"Money", "Health", "Ammo", "Energy", "Experience", "Points", "Items", "Time", "Other"};
 static const int cheat_icons[] = {I_dinheiro, I_vida, I_municao, I_energia, I_experiencia, I_pontos, I_itens, I_tempo, I_outro};
 enum { HOWS = sizeof(hows) / sizeof(*hows), CHEAT_NAMES = sizeof(cheat_names) / sizeof(*cheat_names) };
 
@@ -195,13 +195,13 @@ icon_of(const char *name) {
   return I_outro;
 }
 
-/* 1234567 as 1.234.567 */
+/* 1234567 as 1,234,567 */
 static const char *
 dotted(long n, char out[32]) {
   char plain[24];
   int len = snprintf(plain, sizeof(plain), "%ld", n), o = 0;
   for(int i = 0; i < len; i++) {
-    if(i && (len - i) % 3 == 0) out[o++] = '.';
+    if(i && (len - i) % 3 == 0) out[o++] = ',';
     out[o++] = plain[i];
   }
   out[o] = 0;
@@ -224,42 +224,42 @@ item_at(const menu_t *m, int row) {
 #define ROW(picture, sign, text) (it.icon = picture, it.mark = sign, SET(label, "%s", text))
   switch(it.act) {
     case TO_SEARCH:
-      ROW(I_buscar, OPENS, "Buscar valor");
+      ROW(I_buscar, OPENS, "Search value");
       if(m->running) SET(value, "%d%%", m->percent);
       break;
     case TO_FOUND:
-      ROW(I_achados, OPENS, "Resultados");
+      ROW(I_achados, OPENS, "Results");
       if(m->steps) SET(value, "%s", dotted(m->found, number));
       it.off = !m->hit_count;
       break;
     case TO_LIST:
-      ROW(I_cheats, OPENS, "Meus cheats");
+      ROW(I_cheats, OPENS, "My cheats");
       SET(value, "%d", m->cheat_count);
       break;
     case HOW:
-      ROW(I_filtrar, CHOICE, "Tipo de busca");
+      ROW(I_filtrar, CHOICE, "Search type");
       SET(value, "%s", hows[m->how]);
       break;
     case VALUE:
-      ROW(I_teclado, NO_MARK, "Valor");
+      ROW(I_teclado, NO_MARK, "Value");
       it.off = m->how != 0;
-      SET(value, "%s", m->how ? "não precisa" : *m->value ? m->value : "digitar");
+      SET(value, "%s", m->how ? "not needed" : *m->value ? m->value : "enter");
       break;
     case TYPE:
-      ROW(I_tipo, CHOICE, "Tipo de valor");
-      SET(value, "%s", m->type < 0 ? "Automático" : type_names[m->type]);
+      ROW(I_tipo, CHOICE, "Value type");
+      SET(value, "%s", m->type < 0 ? "Automatic" : type_names[m->type]);
       break;
     case START:
-      ROW(I_buscar, NO_MARK, m->steps ? "Próxima busca" : "Buscar");
+      ROW(I_buscar, NO_MARK, m->steps ? "Next search" : "Search");
       it.off = m->steps && !m->found;
       break;
     case UNDO:
-      ROW(I_desfazer, NO_MARK, "Desfazer busca");
+      ROW(I_desfazer, NO_MARK, "Undo search");
       it.off = !m->can_undo;
       break;
-    case CLEAR: ROW(I_limpar, NO_MARK, "Nova busca"); break;
+    case CLEAR: ROW(I_limpar, NO_MARK, "New search"); break;
     case STOP:
-      ROW(I_parar, NO_MARK, "Parar busca");
+      ROW(I_parar, NO_MARK, "Stop search");
       SET(value, "%d%%", m->percent);
       break;
     case A_HIT: {
@@ -268,7 +268,7 @@ item_at(const menu_t *m, int row) {
       SET(label, "%llX", h->at);
       if(strcmp(h->now, h->before)) {
         it.value_ink = RED;
-        SET(value, "%s  (era %s)", h->now, h->before);
+        SET(value, "%s  (was %s)", h->now, h->before);
       } else SET(value, "%s", h->now);
       break;
     }
@@ -276,23 +276,23 @@ item_at(const menu_t *m, int row) {
       const kept_t *c = &m->cheats[row];
       ROW(icon_of(c->name), c->on ? TICKED : UNTICKED, c->name);
       it.off = !c->live;
-      SET(value, "%s", c->live ? c->now : "procurar de novo");
+      SET(value, "%s", c->live ? c->now : "search again");
       break;
     }
     case ACTIVE:
-      ROW(I_ligar, m->cheats[m->cheat].on ? TICKED : UNTICKED, "Ativo");
+      ROW(I_ligar, m->cheats[m->cheat].on ? TICKED : UNTICKED, "Active");
       it.off = !m->cheats[m->cheat].live;
       break;
     case CHANGE: {
       const kept_t *c = &m->cheats[m->cheat];
-      ROW(I_lapis, NO_MARK, "Mudar valor");
+      ROW(I_lapis, NO_MARK, "Change value");
       it.off = !c->live;
-      if(c->live && !c->on && strcmp(c->text, "-") && strcmp(c->text, c->now)) SET(value, "%s  (ativo: %s)", c->now, c->text);
+      if(c->live && !c->on && strcmp(c->text, "-") && strcmp(c->text, c->now)) SET(value, "%s  (active: %s)", c->now, c->text);
       else SET(value, "%s", c->live ? c->now : "-");
       break;
     }
-    case TO_NAMES: ROW(I_etiqueta, OPENS, "Mudar nome"); break;
-    case DELETE: ROW(I_lixeira, NO_MARK, "Excluir"); break;
+    case TO_NAMES: ROW(I_etiqueta, OPENS, "Rename"); break;
+    case DELETE: ROW(I_lixeira, NO_MARK, "Delete"); break;
     case A_NAME: ROW(cheat_icons[row], NO_MARK, cheat_names[row]); break;
   }
 #undef ROW
@@ -309,14 +309,13 @@ type_number(menu_t *m, bool for_cheat, const char *start) {
   m->key = 4;   /* the 5, in the middle */
   m->fresh = true;
   snprintf(m->draft, sizeof(m->draft), "%s", strcmp(start, "-") ? start : "");
-  for(char *p = m->draft; *p; p++) if(*p == '.') *p = ',';
   if(strpbrk(m->draft, "eEnN")) *m->draft = 0;   /* (1e+20, nan: not typed with these keys) */
 }
 
 static void
 number_done(menu_t *m) {
   if(!strpbrk(m->draft, "0123456789")) {
-    snprintf(m->error, sizeof(m->error), "Digite um número.");
+    snprintf(m->error, sizeof(m->error), "Enter a number.");
     return;
   }
   go_back(m);
@@ -327,7 +326,7 @@ number_done(menu_t *m) {
   }
 }
 
-static const char *const keys[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "0", ",", "Apagar", "OK", "OK"};
+static const char *const keys[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "0", ".", "Erase", "OK", "OK"};
 
 static void
 press_key(menu_t *m, int key) {
@@ -338,7 +337,7 @@ press_key(menu_t *m, int key) {
   else if(c == '-' && !m->fresh && *m->draft == '-') memmove(m->draft, m->draft + 1, n);
   else {
     if(m->fresh) n = *m->draft = 0;
-    if(n >= 20 || (c == ',' && strchr(m->draft, ','))) return;
+    if(n >= 20 || (c == '.' && strchr(m->draft, '.'))) return;
     if(c == '-') {
       memmove(m->draft + 1, m->draft, n + 1);
       *m->draft = '-';
@@ -365,7 +364,7 @@ static void
 start_search(menu_t *m) {
   if(!m->how && !*m->value) type_number(m, false, "");
   else if(!m->steps) snprintf(m->ask, sizeof(m->ask), "buscar %d %s", m->type, m->value);
-  else if(!m->found) snprintf(m->error, sizeof(m->error), "Não sobrou nenhum valor. Desfaça a busca ou comece uma nova.");
+  else if(!m->found) snprintf(m->error, sizeof(m->error), "No values left. Undo the search or start a new one.");
   else snprintf(m->ask, sizeof(m->ask), "filtrar %d %s", m->how, m->value);
 }
 
@@ -490,7 +489,7 @@ letters_of(const char *text) {
   return n;
 }
 
-/* As GTA has its titles; the letters with accents that Portuguese has go by the same step. */
+/* As GTA has its titles; the letters with accents, which a cheat's name may have, go by the same step. */
 static void
 in_capitals(char *text) {
   for(unsigned char *p = (unsigned char *)text; *p; p++) {
@@ -564,38 +563,38 @@ say_what(const menu_t *m, char *text, size_t cap) {
   item_t it = item_at(m, m->row[m->screen]);
   const char *say = "";
   char number[32];
-  if(m->lost) say = "O hirEngine não responde. Abra o app dele em Mídia para ligar de novo.";
+  if(m->lost) say = "hirEngine is not answering. Open its app under Media to turn it on again.";
   else if(*m->error || *m->said) say = *m->error ? m->error : m->said;
-  else if(m->pid && !m->readable) say = "O PS5 não deixou ler a memória deste jogo.";
+  else if(m->pid && !m->readable) say = "The PS5 didn't let this game's memory be read.";
   if(*say) {
     snprintf(text, cap, "%s", say);
     return true;
   }
-  if(!m->pid) say = "Procurando o jogo aberto… Se ele não aparecer em 10 segundos, veja /user/data/hirengine/log.txt";
-  else if(m->running) say = "Procurando… Pode voltar ao jogo enquanto isso.";
-  else if(m->screen == DIGITS) say = m->for_cheat ? "O valor que você quer no jogo." : m->steps ? "O valor de agora, como aparece no jogo." : "O número que aparece no jogo, como dinheiro ou munição.";
-  else if(m->screen == SEARCH && m->steps && !m->found) say = "Nenhum valor encontrado. Desfaça a busca ou comece uma nova.";
+  if(!m->pid) say = "Looking for the open game… If it doesn't show up in 10 seconds, see /data/hirengine/log.txt";
+  else if(m->running) say = "Searching… You can go back to the game meanwhile.";
+  else if(m->screen == DIGITS) say = m->for_cheat ? "The value you want in the game." : m->steps ? "The current value, as the game shows it." : "A number the game shows, such as money or ammo.";
+  else if(m->screen == SEARCH && m->steps && !m->found) say = "No values found. Undo the search or start a new one.";
   else if(m->screen == SEARCH && m->steps && it.act != HOW && it.act != UNDO && it.act != CLEAR) {
-    snprintf(text, cap, m->found > 5 ? "%s valores. Faça o número mudar no jogo, digite o novo e escolha Próxima busca." : "Só %s! Abra Resultados e escolha um para mudar.", dotted(m->found, number));
+    snprintf(text, cap, m->found > 5 ? "%s values. Make the number change in the game, enter the new one and choose Next search." : "Only %s left! Open Results and choose one to change.", dotted(m->found, number));
     return false;
   } else switch(it.act) {
-    case NOTHING: say = m->screen == LIST ? "Nenhum cheat ainda. Busque um valor e escolha um resultado." : "Nenhum resultado."; break;
-    case TO_SEARCH: say = "Ache dinheiro, vida, munição ou qualquer número do jogo."; break;
-    case TO_FOUND: say = it.off ? "Faça uma busca primeiro." : "O que a última busca encontrou."; break;
-    case TO_LIST: say = "Ligue, desligue e mude os valores que você achou."; break;
-    case HOW: say = "Sem saber o número, escolha se ele aumentou, diminuiu, mudou ou não mudou desde a última busca."; break;
-    case VALUE: say = "O número que aparece no jogo."; break;
-    case TYPE: say = "Deixe em Automático se não souber."; break;
-    case START: say = "Procura esse número na memória do jogo."; break;
-    case UNDO: say = "Volta aos resultados de antes da última busca."; break;
-    case CLEAR: say = "Esquece estes resultados e começa do zero. Os seus cheats ficam."; break;
-    case A_HIT: say = m->hits[m->row[FOUND]].fixed ? "Endereço verde: continua valendo quando o jogo reinicia." : "Escolha para mudar. Quando o jogo reiniciar, será preciso procurar de novo."; break;
-    case A_CHEAT: say = it.off ? "O jogo reiniciou e esse valor mudou de lugar. Procure de novo e dê o mesmo nome." : "Ligado, o valor fica congelado no jogo."; break;
-    case ACTIVE: say = "Congela o valor: o jogo não consegue mais mudar."; break;
-    case CHANGE: say = "Muda o valor no jogo agora."; break;
-    case TO_NAMES: say = "Para reconhecer depois. Dê o mesmo nome a um valor achado de novo e ele toma o lugar do antigo."; break;
-    case DELETE: say = "Tira este cheat da lista."; break;
-    case A_NAME: say = "Escolha um nome."; break;
+    case NOTHING: say = m->screen == LIST ? "No cheats yet. Search for a value and choose a result." : "No results."; break;
+    case TO_SEARCH: say = "Find money, health, ammo or any number in the game."; break;
+    case TO_FOUND: say = it.off ? "Do a search first." : "What the last search found."; break;
+    case TO_LIST: say = "Turn on, turn off and change the values you found."; break;
+    case HOW: say = "If you don't know the number, choose how it went since the last search: increased, decreased, changed or unchanged."; break;
+    case VALUE: say = "The number the game shows."; break;
+    case TYPE: say = "Leave it on Automatic if you don't know."; break;
+    case START: say = "Looks for this number in the game's memory."; break;
+    case UNDO: say = "Goes back to the results before the last search."; break;
+    case CLEAR: say = "Forgets these results and starts over. Your cheats stay."; break;
+    case A_HIT: say = m->hits[m->row[FOUND]].fixed ? "Green address: it still works after the game restarts." : "Choose it to change it. After the game restarts you will have to search again."; break;
+    case A_CHEAT: say = it.off ? "The game restarted and this value moved. Search again and give the new one the same name." : "When it is on, the value is frozen in the game."; break;
+    case ACTIVE: say = "Freezes the value: the game can no longer change it."; break;
+    case CHANGE: say = "Changes the value in the game now."; break;
+    case TO_NAMES: say = "To recognize it later. Give a value found again the same name and it takes the old one's place."; break;
+    case DELETE: say = "Takes this cheat off the list."; break;
+    case A_NAME: say = "Choose a name."; break;
   }
   snprintf(text, cap, "%s", say);
   return false;
@@ -609,12 +608,12 @@ draw_help(const menu_t *m, page_t *p) {
   int n = 0, wide = 14;
 #define HELP(i, s, d) (help[n].icon = i, help[n].sign = s, help[n++].does = d)
   if(m->pid && !m->lost) {
-    if(m->screen == DIGITS) HELP(I_options, "≡", "OK"), HELP(I_quadrado, "□", "Apagar");
-    if(m->screen == SEARCH && !m->running) HELP(I_options, "≡", m->steps ? "Próxima busca" : "Buscar");
-    if(it.act == A_CHEAT) HELP(I_triangulo, "△", "Opções"), HELP(I_quadrado, "□", "Mudar valor");
-    if(it.act != NOTHING || m->screen == DIGITS) HELP(I_cruz, "×", it.mark == TICKED ? "Desligar" : it.mark == UNTICKED ? "Ligar" : "Selecionar");
+    if(m->screen == DIGITS) HELP(I_options, "≡", "OK"), HELP(I_quadrado, "□", "Erase");
+    if(m->screen == SEARCH && !m->running) HELP(I_options, "≡", m->steps ? "Next search" : "Search");
+    if(it.act == A_CHEAT) HELP(I_triangulo, "△", "Options"), HELP(I_quadrado, "□", "Change value");
+    if(it.act != NOTHING || m->screen == DIGITS) HELP(I_cruz, "×", it.mark == TICKED ? "Turn off" : it.mark == UNTICKED ? "Turn on" : "Select");
   }
-  HELP(I_circulo, "○", m->screen == HOME ? "Fechar" : "Voltar");
+  HELP(I_circulo, "○", m->screen == HOME ? "Close" : "Back");
 #undef HELP
   for(int i = 0; i < n; i++) wide += letters_of(help[i].does) * 12 + 60;
   fill(p, RIGHT_EDGE - wide, HELP_Y, wide, 52, SHADE);
@@ -628,7 +627,7 @@ draw_help(const menu_t *m, page_t *p) {
 
 static void
 menu_draw(menu_t *m, page_t *p) {
-  static const char *const titles[SCREENS] = {"Menu principal", "Buscar valor", "Resultados", "Meus cheats", "", "Escolha um nome", ""};
+  static const char *const titles[SCREENS] = {"Main menu", "Search value", "Results", "My cheats", "", "Choose a name", ""};
   int n = settle(m), y = MY, row = m->row[m->screen], lines = n < LINES ? n : LINES;
   char title[80], text[300];
   p->n = 0;
@@ -642,7 +641,7 @@ menu_draw(menu_t *m, page_t *p) {
   }
   y += BANNER;
 
-  snprintf(title, sizeof(title), "%s", m->screen == CHEAT ? m->cheats[m->cheat].name : m->screen == DIGITS ? (m->for_cheat ? "Mudar valor" : "Valor") : titles[m->screen]);
+  snprintf(title, sizeof(title), "%s", m->screen == CHEAT ? m->cheats[m->cheat].name : m->screen == DIGITS ? (m->for_cheat ? "Change value" : "Value") : titles[m->screen]);
   in_capitals(title);
   fill(p, MX, y, MW, TITLE, BLACK);
   write_in(p, MX + PAD, y, MW - 180, TITLE, SMALL, 0, ACCENT, "%s", title);
@@ -661,7 +660,7 @@ menu_draw(menu_t *m, page_t *p) {
     if(m->first > n - lines) m->first = n - lines;
     if(m->first < 0) m->first = 0;
     fill(p, MX, y, MW, (lines ? lines : 1) * LINE, SHADE);
-    if(!n) write_in(p, MX + PAD, y, MW - 2 * PAD, LINE, TEXT, 0, DIM, "Nada por aqui ainda");
+    if(!n) write_in(p, MX + PAD, y, MW - 2 * PAD, LINE, TEXT, 0, DIM, "Nothing here yet");
     for(int i = 0; i < lines; i++) {
       item_t it = item_at(m, m->first + i);
       draw_row(m, p, y + i * LINE, &it, m->first + i == row);
@@ -675,7 +674,7 @@ menu_draw(menu_t *m, page_t *p) {
 
   fill(p, MX, y, MW, FOOT, BLACK);
   picture(m, p, MX + PAD - 4, y, FOOT, 38, I_logo, WHITE, NULL);
-  write_in(p, MX + (m->plain ? PAD : 62), y, MW - 130, FOOT, SMALL, 0, SOFT, "%s", m->pid ? m->game : "Jogo não encontrado");
+  write_in(p, MX + (m->plain ? PAD : 62), y, MW - 130, FOOT, SMALL, 0, SOFT, "%s", m->pid ? m->game : "Game not found");
   picture(m, p, MX + MW - PAD - 24, y, FOOT, 24, I_setas, WHITE, NULL);
   y += FOOT + 10;
 

@@ -13,8 +13,6 @@ phone, no PC and no web page.
 > value can crash the game or damage its save, so back up what matters first. Use it at your own risk, and only in **offline,
 > single-player** games. **Do not sign in to PSN** on a jailbroken console.
 
-The menu and the app are in **Brazilian Portuguese**. This page gives the names as they show on screen, with their meaning.
-
 ## Contents
 
 - [What it does](#what-it-does)
@@ -34,7 +32,7 @@ The menu and the app are in **Brazilian Portuguese**. This page gives the names 
 
 | Feature | |
 |---|---|
-| **Search** | Finds a number in the game's memory. Whole numbers and fractions, in 1, 2, 4 and 8 bytes, Float and Double, or all of the likely ones at once ("Automático"). |
+| **Search** | Finds a number in the game's memory. Whole numbers and fractions, in 1, 2, 4 and 8 bytes, Float and Double, or the likely ones at once (**Automatic**). |
 | **Narrow down** | Exact value, went up, went down, changed or did not change since the last search, with undo. |
 | **Change** | Writes a new value into the game right away. |
 | **Freeze** | Keeps the value there: the game can no longer change it. |
@@ -53,8 +51,8 @@ The pictures come from the PC tests, with a made-up game.
 | Opening the menu over a game | Works |
 | Finding the game and searching for values | Works |
 | Changing values | Works |
-| The menu's new look, in the style of GTA's mod menus | Only tested on a PC |
-| The app under Media | Only tested on a PC |
+| The app under Media | Works |
+| The app coming back after a full restart, with ShadowMountPlus | Not confirmed yet |
 | Other firmwares | Not tested. The tools it uses know firmwares up to 14.42 |
 
 ## What you need
@@ -73,7 +71,7 @@ The pictures come from the PC tests, with a made-up game.
    nc PS5_IP 9021 < hirEngine.elf
    ```
 
-4. Wait for two notifications: **"hirEngine instalado!"** (installed) and **"hirEngine ligado!"** (on). It can take up to a
+4. Wait for two notifications: **"hirEngine installed!"** and **"hirEngine is on!"**. It can take up to a
    minute.
 
 To update, send the new version over the old one.
@@ -98,25 +96,24 @@ After a full restart, any one of these brings the icon back:
 Example: you have **500** coins and want more.
 
 1. In the game, hold **L3 + R3** for 1 second. The game stops getting the buttons while the menu is open.
-2. **Buscar valor** (search) → **Valor** (value) → type `500` → **Buscar**. There will be thousands of results. That's normal.
+2. **Search value** → **Value** → enter `500` → **Search**. There will be thousands of results. That's normal.
 3. Close the menu, spend or earn some coins, and open it again. You now have, say, **450**.
-4. **Valor** → `450` → **Próxima busca** (next search). Repeat until only a few are left. With 5 or fewer, the results open by
+4. **Value** → `450` → **Next search**. Repeat until only a few are left. With 5 or fewer, the results open by
    themselves.
 5. Choose the result. Its page has:
-   - **Mudar valor** (change value): writes the number once;
-   - **Ativo** (active): freezes it;
-   - **Mudar nome** (change name): so you can recognize it later;
-   - **Excluir** (delete).
+   - **Active**: freezes the value;
+   - **Change value**: writes the number once;
+   - **Rename**: so you can recognize it later;
+   - **Delete**: takes it off the list.
 
 **When you don't know the number** (a health bar, for example), start with a guess of its value. From the second search on,
-**Tipo de busca** (search type) offers **Aumentou** (went up), **Diminuiu** (went down), **Mudou** (changed) and **Não mudou** (did
-not change).
+**Search type** offers **Increased**, **Decreased**, **Changed** and **Unchanged**.
 
-**When the game restarts**, values in green come back by themselves, turned off. The others show **"procurar de novo"** (search
-again), because the game put them somewhere else: search again and give the new one the same name, and it takes the old one's place.
+**When the game restarts**, values in green come back by themselves, turned off. The others show **"search again"**,
+because the game put them somewhere else: search again and give the new one the same name, and it takes the old one's place.
 
-**Fractions:** use the comma, as in `87,5`. Health is often a fraction even when the game shows a whole number, and the
-"Automático" type looks for both.
+**Fractions:** use the point, as in `87.5`. Health is often a fraction even when the game shows a whole number, and the
+**Automatic** type looks for both.
 
 ## Buttons
 
@@ -135,12 +132,12 @@ again), because the game put them somewhere else: search again and give the new 
 
 | What you see | What to do |
 |---|---|
-| The menu doesn't open | Wait for **"hirEngine ligado!"** before opening the game, then hold L3 + R3 with the game on screen. |
-| "feche o jogo por alguns segundos" | The menu can only be put in place with no game open. Close it and wait for the notification. |
-| "Jogo não encontrado" (game not found) | Wait 10 seconds. If it stays, send the log in an issue. |
-| "O PS5 não deixou mudar esse valor" | The console refused that address; the reason comes after it. Try another result. |
-| "O hirEngine não responde" | Open the icon under Media to turn it on again. |
-| "O PS5 não está desbloqueado" | The ELF loader on port 9021 did not answer. Run the jailbreak again. |
+| The menu doesn't open | Wait for **"hirEngine is on!"** before opening the game, then hold L3 + R3 with the game on screen. |
+| "close the game for a few seconds" | The menu can only be put in place with no game open. Close it and wait for the notification. |
+| "Game not found" | Wait 10 seconds. If it stays, send the log in an issue. |
+| "The PS5 didn't let this value be changed" | The console refused that address; the reason comes after it. Try another result. |
+| "hirEngine is not answering" | Open the icon under Media to turn it on again. |
+| "The PS5 is not jailbroken" | The ELF loader on port 9021 did not answer. Run the jailbreak again. |
 | The icon doesn't open after a restart | See [Turning it on again](#turning-it-on-again). |
 | You also use [Veyra Manager](https://github.com/odevnicolas/veyra-manager) | Send Veyra Manager **first**, then hirEngine. |
 

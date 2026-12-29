@@ -58,7 +58,7 @@ int main(int argc, char **argv)
     int bad = 0;
     for (int s = 0; s <= static_cast<int>(motor::State::off); ++s)
     {
-        const motor::View view{static_cast<motor::State>(s), s == static_cast<int>(motor::State::on) ? "Meu jogo de teste" : ""};
+        const motor::View view{static_cast<motor::State>(s), s == static_cast<int>(motor::State::on) ? "A test game" : ""};
         const tela::Words say = tela::words(view.state);
         if (fonts.semibold.measure(say.title, 42) > 1340 || fonts.regular.measure(say.detail, 27) > 1340)
             std::printf("too long: %s\n", say.detail), bad = 1;
